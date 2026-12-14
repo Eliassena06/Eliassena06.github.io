@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import About from '../components/About.astro';
+import Journey from '../components/Journey.astro';
+import Skills from '../components/Skills.astro';
+import Projects from '../components/Projects.astro';
+import GitHub from '../components/GitHub.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import { profile } from '../data/site';
+
+const title = `${profile.name} — ${profile.role}`;
+const description = `Portfólio de ${profile.name}, ${profile.role.toLowerCase()} no ${profile.location}. ${profile.tagline}`;
+---
+
+<Base title={title} description={description}>
+  <Nav />
+  <main id="conteudo">
+    <Hero />
+    <About />
+    <Journey />
+    <Skills />
+    <Projects />
+    <GitHub />
+    <Contact />
+  </main>
+  <Footer />
+</Base>

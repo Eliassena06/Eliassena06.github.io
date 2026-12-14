@@ -1,0 +1,434 @@
+---
+import Icon from './Icon.astro';
+import Terminal from './Terminal.astro';
+import { profile, projects } from '../data/site';
+
+const primaryHref = projects.length ? '#projetos' : '#sobre';
+const primaryLabel = projects.length ? 'Ver projetos' : 'Conhecer meu trabalho';
+
+/** Frases que se alternam abaixo do nome — todas fatos do perfil. */
+const roles = [
+  profile.role,
+  'Criador do Fox Sistema Óptico',
+  'Estudante de ADS na UNIFACEMA',
+  'Sistemas para empresas, da tela ao banco',
+];
+---
+
+<section class="hero" id="inicio" aria-labelledby="hero-title">
+  <canvas class="hero__field" data-dotfield aria-hidden="true"></canvas>
+  <div class="hero__glow" aria-hidden="true"></div>
+
+  <div class="hero__inner container">
+    <div class="hero__copy">
+      <p class="hero__meta" data-reveal>
+        <span class="hero__pulse" aria-hidden="true"></span>
+        <Icon name="pin" size={14} />
+        {profile.location}
+      </p>
+
+      <h1 class="hero__title" id="hero-title" data-reveal style="--reveal-delay:1">
+        <span class="hero__name">{profile.firstName}</span>
+        <span class="hero__name hero__name--last">
+          {profile.name.replace(profile.firstName, '').trim()}<span class="hero__caret" aria-hidden="true"></span>
+        </span>
+      </h1>
+
+      <p class="hero__role" data-reveal style="--reveal-delay:2">
+        <span class="mono">// </span><span class="sr-only">{profile.role}</span><span
+          class="hero__role-text"
+          data-scramble={JSON.stringify(roles)}
+          aria-hidden="true">{profile.role}</span>
+      </p>
+
+      <p class="hero__tagline" data-reveal style="--reveal-delay:3">{profile.tagline}</p>
+
+      <div class="hero__ctas" data-reveal style="--reveal-delay:4">
+        <a class="btn btn--primary" href={primaryHref} data-magnetic>
+          {primaryLabel}
+          <Icon name="arrow-right" />
+        </a>
+        <a class="btn btn--ghost" href="#contato" data-magnetic>Entrar em contato</a>
+      </div>
+    </div>
+
+    <div class="hero__terminal" data-reveal style="--reveal-delay:3">
+      <Terminal />
+    </div>
+  </div>
+
+  <a class="hero__scroll" href="#sobre" aria-label="Rolar para a seção Sobre">
+    <span>Role para ver mais</span>
+    <span class="hero__scroll-line" aria-hidden="true"></span>
+  </a>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    align-items: center;
+    padding-block: 8rem 6rem;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .hero__field {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 40%, transparent 100%);
+  }
+
+  .hero__glow {
+    position: absolute;
+    z-index: -1;
+    width: min(70vw, 820px);
+    aspect-ratio: 1;
+    right: -15%;
+    top: -20%;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent-soft), transparent 65%);
+    filter: blur(20px);
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift {
+    to {
+      transform: translate(-12%, 18%) scale(1.15);
+    }
+  }
+
+  .hero__inner {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: center;
+  }
+
+  .hero__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.85rem 0.4rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bg-elev) 70%, transparent);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .hero__pulse {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 var(--accent);
+    animation: pulse 2.2s infinite;
+  }
+
+  @keyframes pulse {
+    70% {
+      box-shadow: 0 0 0 8px transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+
+  .hero__title {
+    margin-top: 1.5rem;
+    font-size: clamp(3.6rem, 11vw, 8.5rem);
+    line-height: 0.88;
+    letter-spacing: -0.065em;
+    font-weight: 800;
+  }
+
+  .hero__name {
+    display: block;
+  }
+
+  /* Gradiente no texto (text-stroke expõe contornos sobrepostos da fonte variável). */
+  .hero__name--last {
+    background: linear-gradient(100deg, var(--text-faint) 10%, var(--accent) 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.06em;
+  }
+
+  .hero__caret {
+    display: inline-block;
+    width: 0.12em;
+    height: 0.78em;
+    margin-left: 0.08em;
+    background: var(--accent);
+    vertical-align: -0.02em;
+    animation: blink 1.1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .hero__role {
+    margin-top: 1.75rem;
+    font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .hero__role .mono {
+    color: var(--accent);
+  }
+
+  .hero__role-text :global(.scramble-char) {
+    color: var(--accent);
+    opacity: 0.7;
+  }
+
+  .hero__tagline {
+    margin-top: 0.75rem;
+    max-width: 44ch;
+    color: var(--text-muted);
+    font-size: var(--fs-lead);
+  }
+
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2.25rem;
+  }
+
+  .hero__scroll {
+    position: absolute;
+    left: 50%;
+    bottom: 1.75rem;
+    translate: -50% 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--fs-label);
+    color: var(--text-faint);
+  }
+
+  .hero__scroll-line {
+    width: 1px;
+    height: 2.75rem;
+    background: linear-gradient(var(--line-strong), transparent);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero__scroll-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    animation: scroll-line 2.2s var(--ease-out) infinite;
+  }
+
+  @keyframes scroll-line {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(100%);
+    }
+  }
+
+  @media (max-width: 960px) {
+    .hero__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .hero {
+      padding-block: 7rem 6rem;
+    }
+  }
+
+  @media (max-height: 700px) {
+    .hero__scroll {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  /* Texto que se embaralha e troca de frase de tempos em tempos. */
+  const scrambleEl = document.querySelector<HTMLElement>('[data-scramble]');
+  if (scrambleEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const phrases: string[] = JSON.parse(scrambleEl.dataset.scramble ?? '[]');
+    const glyphs = '01<>/{}[]#$%&*+=_';
+    let current = 0;
+
+    const scrambleTo = (target: string) =>
+      new Promise<void>((resolve) => {
+        const from = scrambleEl.textContent ?? '';
+        const length = Math.max(from.length, target.length);
+        const queue = Array.from({ length }, (_, i) => ({
+          from: from[i] ?? '',
+          to: target[i] ?? '',
+          start: Math.floor(Math.random() * 18),
+          end: 18 + Math.floor(Math.random() * 22),
+        }));
+        let frame = 0;
+        const tick = () => {
+          let done = 0;
+          scrambleEl.innerHTML = '';
+          for (const q of queue) {
+            if (frame >= q.end) {
+              done++;
+              scrambleEl.append(q.to);
+            } else if (frame >= q.start && q.to.trim()) {
+              const span = document.createElement('span');
+              span.className = 'scramble-char';
+              span.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+              scrambleEl.append(span);
+            } else {
+              scrambleEl.append(q.from);
+            }
+          }
+          frame++;
+          if (done === queue.length) resolve();
+          else requestAnimationFrame(tick);
+        };
+        tick();
+      });
+
+    const loop = async () => {
+      await new Promise((r) => setTimeout(r, 3200));
+      if (!document.hidden) {
+        current = (current + 1) % phrases.length;
+        await scrambleTo(phrases[current]);
+      }
+      loop();
+    };
+    if (phrases.length > 1) loop();
+  }
+
+  /**
+   * Campo de pontos em canvas: os pontos se afastam do cursor e voltam com mola.
+   * Pausa quando o hero sai da tela; desativado com movimento reduzido.
+   */
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-dotfield]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (canvas) {
+    const ctx = canvas.getContext('2d')!;
+    const GAP = 28;
+    const RADIUS = 130;
+    let dots: { x: number; y: number; ox: number; oy: number; vx: number; vy: number }[] = [];
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let color = '';
+    let accent = '';
+    const pointer = { x: -9999, y: -9999 };
+    let running = false;
+    let raf = 0;
+
+    const readColors = () => {
+      const styles = getComputedStyle(document.documentElement);
+      color = styles.getPropertyValue('--dot').trim();
+      accent = styles.getPropertyValue('--accent').trim();
+    };
+
+    const build = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dots = [];
+      for (let y = GAP / 2; y < height; y += GAP) {
+        for (let x = GAP / 2; x < width; x += GAP) {
+          dots.push({ x, y, ox: x, oy: y, vx: 0, vy: 0 });
+        }
+      }
+      draw();
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, width, height);
+      for (const d of dots) {
+        const dist = Math.hypot(d.x - pointer.x, d.y - pointer.y);
+        const near = dist < RADIUS;
+        ctx.fillStyle = near ? accent : color;
+        ctx.globalAlpha = near ? 0.35 + (1 - dist / RADIUS) * 0.65 : 1;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, near ? 1.6 : 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const step = () => {
+      for (const d of dots) {
+        const dx = d.x - pointer.x;
+        const dy = d.y - pointer.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < RADIUS && dist > 0) {
+          const force = (1 - dist / RADIUS) * 2.2;
+          d.vx += (dx / dist) * force;
+          d.vy += (dy / dist) * force;
+        }
+        d.vx += (d.ox - d.x) * 0.06;
+        d.vy += (d.oy - d.y) * 0.06;
+        d.vx *= 0.82;
+        d.vy *= 0.82;
+        d.x += d.vx;
+        d.y += d.vy;
+      }
+      draw();
+      if (running) raf = requestAnimationFrame(step);
+    };
+
+    const start = () => {
+      if (running || reduced) return;
+      running = true;
+      raf = requestAnimationFrame(step);
+    };
+
+    const stop = () => {
+      running = false;
+      cancelAnimationFrame(raf);
+    };
+
+    readColors();
+    build();
+
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(build, 150);
+    });
+
+    const hero = canvas.parentElement!;
+    hero.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
+    });
+    hero.addEventListener('pointerleave', () => {
+      pointer.x = pointer.y = -9999;
+    });
+
+    new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop())).observe(hero);
+
+    // Recolore quando o tema muda.
+    new MutationObserver(() => {
+      readColors();
+      draw();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+</script>

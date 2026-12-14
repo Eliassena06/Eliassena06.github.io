@@ -1,0 +1,17 @@
+---
+import { navItems } from '../data/site';
+
+interface Props {
+  /** id da seção — define o número exibido ("01 / sobre"). */
+  id: string;
+  label: string;
+}
+
+const { id, label } = Astro.props;
+const index = navItems.findIndex((item) => item.id === id) + 1;
+---
+
+<header class="heading">
+  <p class="eyebrow" data-reveal><b>{String(index).padStart(2, '0')}</b>{label}</p>
+  <h2 class="section-title" id={`${id}-title`} data-reveal style="--reveal-delay:1"><slot /></h2>
+</header>

@@ -1,0 +1,453 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Icon from './Icon.astro';
+import type { Project } from '../data/site';
+
+interface Props {
+  project: Project;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const number = String(index + 1).padStart(2, '0');
+const galleryId = `galeria-${index}`;
+
+// Versão grande de cada print, usada no visualizador ampliado.
+const fullImages = await Promise.all(
+  project.screenshots.map((shot) => getImage({ src: shot.src, width: 2160, format: 'webp' })),
+);
+
+const sizes = project.featured
+  ? '(max-width: 1000px) 100vw, 720px'
+  : '(max-width: 820px) 100vw, 560px';
+
+const linkIcon = { repo: 'github', demo: 'arrow-up-right', site: 'arrow-up-right' } as const;
+---
+
+<article
+  class:list={['project', { 'project--featured': project.featured }]}
+  data-spotlight
+  data-reveal
+  data-gallery
+>
+  <div class="project__media">
+    <div class="frame" data-tilt>
+      <div class="frame__bar" aria-hidden="true">
+        <span class="frame__dots"><i></i><i></i><i></i></span>
+        <span class="frame__url" data-gallery-caption>{project.screenshots[0].caption}</span>
+      </div>
+      <div class="frame__screens" id={galleryId}>
+        {
+          project.screenshots.map((shot, i) => (
+            <button
+              type="button"
+              class:list={['frame__screen', { 'is-active': i === 0 }]}
+              data-gallery-screen={i}
+              data-full={fullImages[i].src}
+              data-alt={shot.alt}
+              data-caption={shot.caption}
+              data-project={project.name}
+              aria-label={`Ampliar imagem: ${shot.alt}`}
+              hidden={i !== 0}
+            >
+              <Image
+                src={shot.src}
+                alt={shot.alt}
+                widths={[480, 720, 1080, 1440]}
+                sizes={sizes}
+                format="webp"
+                quality={80}
+                loading={index === 0 && i === 0 ? 'eager' : 'lazy'}
+              />
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    {
+      project.screenshots.length > 1 && (
+        <div class="thumbs" role="group" aria-label={`Telas de ${project.name}`}>
+          {project.screenshots.map((shot, i) => (
+            <button
+              type="button"
+              class="thumbs__btn"
+              data-gallery-thumb={i}
+              aria-controls={galleryId}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+            >
+              <Image src={shot.src} alt="" width={160} format="webp" quality={60} loading="lazy" />
+              <span>{shot.caption}</span>
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </div>
+
+  <div class="project__body">
+    <div class="project__meta">
+      <span class="project__index">{number}</span>
+      <span class="project__category">{project.category}</span>
+      <span class="project__status">{project.status}</span>
+    </div>
+
+    <h3 class="project__name">{project.name}</h3>
+    <p class="project__summary">{project.summary}</p>
+
+    <h4 class="label">Principais recursos</h4>
+    <ul class="project__features" role="list">
+      {project.features.map((feature) => <li>{feature}</li>)}
+    </ul>
+
+    <h4 class="label">Tecnologias</h4>
+    <ul class="project__stack" role="list">
+      {project.stack.map((tech) => <li class="tag">{tech}</li>)}
+    </ul>
+
+    <div class="project__links">
+      {
+        project.links.map((link) => (
+          <a
+            class:list={['project__link', `project__link--${link.kind}`]}
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {link.kind === 'repo' && <Icon name="github" size={17} />}
+            {link.label}
+            {link.kind !== 'repo' && <Icon name={linkIcon[link.kind]} size={17} />}
+            <span class="sr-only">
+              {' '}
+              — {project.name} (abre em nova aba)
+            </span>
+          </a>
+        ))
+      }
+      {
+        project.privateRepo && (
+          <span class="project__private" title="O código deste projeto fica num repositório privado">
+            <Icon name="lock" size={16} />
+            Código privado
+          </span>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .project {
+    --mx: 50%;
+    --my: 50%;
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 1.75rem;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elev);
+    overflow: hidden;
+    isolation: isolate;
+    transition: border-color 0.3s;
+  }
+
+  /* Luz que segue o cursor */
+  .project::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(520px circle at var(--mx) var(--my), var(--accent-soft), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .project:hover {
+    border-color: var(--line-strong);
+  }
+
+  .project:hover::before {
+    opacity: 1;
+  }
+
+  .project--featured {
+    grid-column: 1 / -1;
+    grid-template-columns: 1.25fr 1fr;
+    align-items: start;
+    gap: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  /* ---------- Galeria ---------- */
+  .project__media {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .project--featured .project__media {
+    position: sticky;
+    top: 6.5rem;
+  }
+
+  .frame {
+    --rx: 0deg;
+    --ry: 0deg;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--bg-elev-2);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .project:hover .frame {
+    transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-4px);
+  }
+
+  .frame.is-tilting {
+    transition: transform 0.12s linear;
+  }
+
+  .frame__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .frame__dots {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .frame__dots i {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+
+  .frame__url {
+    flex: 1;
+    padding: 0.2rem 0.75rem;
+    border-radius: 999px;
+    background: var(--bg);
+    font-size: var(--fs-label);
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .frame__screens {
+    aspect-ratio: 16 / 10;
+    background: var(--bg);
+  }
+
+  .frame__screen {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    cursor: zoom-in;
+    animation: screen-in 0.5s var(--ease-out);
+  }
+
+  .frame__screen[hidden] {
+    display: none;
+  }
+
+  .frame__screen :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  @keyframes screen-in {
+    from {
+      opacity: 0;
+      transform: scale(1.02);
+    }
+  }
+
+  .thumbs {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .thumbs__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.8rem 0.3rem 0.3rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg-elev-2);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    color: var(--text-muted);
+    transition:
+      border-color 0.25s,
+      color 0.25s;
+  }
+
+  .thumbs__btn :global(img) {
+    width: 2.6rem;
+    height: 1.7rem;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 999px;
+  }
+
+  .thumbs__btn:hover {
+    color: var(--text);
+    border-color: var(--line-strong);
+  }
+
+  .thumbs__btn[aria-pressed='true'] {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
+  /* ---------- Texto ---------- */
+  .project__body {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .project__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    font-size: var(--fs-label);
+    font-weight: 600;
+  }
+
+  .project__index {
+    color: var(--accent);
+  }
+
+  .project__category {
+    color: var(--text-muted);
+  }
+
+  .project__status {
+    padding: 0.15rem 0.65rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .project__name {
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+
+  .project__summary {
+    color: var(--text-muted);
+    max-width: 60ch;
+  }
+
+  .project__body .label {
+    margin-top: 0.5rem;
+  }
+
+  .project__features {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-small);
+  }
+
+  .project__features li {
+    position: relative;
+    padding-left: 1.5rem;
+  }
+
+  .project__features li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  .project__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .project__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--line);
+  }
+
+  .project__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.65rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    transition:
+      border-color 0.25s,
+      background 0.25s,
+      transform 0.4s var(--ease-out);
+  }
+
+  .project__link:hover {
+    border-color: var(--text);
+    transform: translateY(-2px);
+  }
+
+  .project__link--demo {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .project__private {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.65rem 1.1rem;
+    border-radius: 999px;
+    border: 1px dashed var(--line-strong);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .project__links:empty {
+    display: none;
+  }
+
+  .project__link--demo:hover {
+    border-color: var(--accent);
+  }
+
+  @media (max-width: 1000px) {
+    .project--featured {
+      grid-template-columns: 1fr;
+    }
+
+    .project--featured .project__media {
+      position: static;
+    }
+  }
+</style>

@@ -1,0 +1,154 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import { timeline } from '../data/site';
+---
+
+<section class="section journey" id="trajetoria" aria-labelledby="trajetoria-title">
+  <div class="container">
+    <SectionHeading id="trajetoria" label="Trajetória">Formação e <em>experiência.</em></SectionHeading>
+
+    <ol class="journey__list" role="list">
+      {
+        timeline.map((item, i) => (
+          <li class="journey__item" data-reveal style={`--reveal-delay:${i}`}>
+            <div class="journey__marker" aria-hidden="true" />
+            <div class="journey__meta">
+              <span class="journey__kind">{item.kind}</span>
+              <span class="journey__period">{item.period}</span>
+            </div>
+            <article class="journey__card">
+              <h3 class="journey__org">{item.org}</h3>
+              <p class="journey__title">
+                {item.title} · {item.place}
+              </p>
+              <p class="journey__desc">{item.description}</p>
+            </article>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .journey__list {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Linha vertical da linha do tempo */
+  .journey__list::before {
+    content: '';
+    position: absolute;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    left: calc(13rem + 0.55rem);
+    width: 1px;
+    background: linear-gradient(var(--accent), var(--line) 80%);
+  }
+
+  .journey__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 13rem 1fr;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .journey__marker {
+    position: absolute;
+    left: 13rem;
+    top: 1.55rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 0 5px var(--bg);
+  }
+
+  .journey__meta {
+    display: grid;
+    gap: 0.2rem;
+    padding-top: 1.2rem;
+    text-align: right;
+    padding-right: 1.5rem;
+  }
+
+  .journey__kind {
+    font-size: var(--fs-label);
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .journey__period {
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .journey__card {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1.4rem 1.6rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+    transition:
+      border-color 0.3s,
+      transform 0.5s var(--ease-out);
+  }
+
+  .journey__item:hover .journey__card {
+    border-color: var(--line-strong);
+    transform: translateX(4px);
+  }
+
+  .journey__org {
+    font-size: var(--fs-h3);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  .journey__title {
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .journey__desc {
+    margin-top: 0.35rem;
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+    max-width: 62ch;
+  }
+
+  @media (max-width: 760px) {
+    .journey__list::before {
+      left: 0.55rem;
+    }
+
+    .journey__item {
+      grid-template-columns: 1fr;
+      gap: 0.6rem;
+      padding-left: 2.25rem;
+    }
+
+    .journey__marker {
+      left: 0;
+      top: 0.2rem;
+    }
+
+    .journey__meta {
+      display: flex;
+      gap: 0.75rem;
+      align-items: baseline;
+      padding: 0;
+      text-align: left;
+    }
+  }
+</style>

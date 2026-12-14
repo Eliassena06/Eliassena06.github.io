@@ -1,0 +1,503 @@
+---
+import Icon from './Icon.astro';
+import SectionHeading from './SectionHeading.astro';
+import { getContributions } from '../data/github';
+import { githubStats, profile } from '../data/site';
+
+const stats = await getContributions();
+
+const longDate = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const numDate = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' });
+const shortMonth = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' });
+const toDate = (iso: string) => new Date(`${iso}T00:00:00Z`);
+
+const level = (count: number) => (count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : count <= 10 ? 3 : 4);
+
+// Grade de semanas (colunas) por dias da semana (linhas), começando no domingo.
+const offset = toDate(stats.days[0].date).getUTCDay();
+const cells = [
+  ...Array.from({ length: offset }, () => null),
+  ...stats.days.map((day) => ({
+    ...day,
+    level: level(day.count),
+    tip: `${day.count === 0 ? 'Nenhuma contribuição' : `${day.count} ${day.count === 1 ? 'contribuição' : 'contribuições'}`} em ${longDate.format(toDate(day.date))}`,
+  })),
+];
+const weeks = Math.ceil(cells.length / 7);
+
+// Rótulo do mês na coluna da semana em que ele começa.
+const months: { label: string; week: number }[] = [];
+cells.forEach((cell, i) => {
+  if (!cell) return;
+  const d = toDate(cell.date);
+  if (d.getUTCDate() === 1) months.push({ label: shortMonth.format(d).replace('.', ''), week: Math.floor(i / 7) });
+});
+
+const counters = [
+  { value: stats.total, label: 'Contribuições no último ano' },
+  { value: stats.activeDays, label: 'Dias com contribuições' },
+  { value: stats.bestDay.count, label: `Recorde num só dia, ${numDate.format(toDate(stats.bestDay.date))}` },
+  { value: stats.longestStreak, label: 'Dias seguidos: a maior sequência' },
+];
+
+const maxCommits = Math.max(...githubStats.commitsByRepo.map((r) => r.commits));
+const periodEnd = longDate.format(toDate(stats.days[stats.days.length - 1].date));
+---
+
+<section class="section github" id="github" aria-labelledby="github-title">
+  <div class="container">
+    <SectionHeading id="github" label="GitHub">Código escrito <em>commit a commit.</em></SectionHeading>
+
+    <ul class="gh-stats" role="list">
+      {
+        counters.map((item, i) => (
+          <li class="gh-stats__item" data-reveal style={`--reveal-delay:${i}`}>
+            <strong data-count={item.value}>{item.value}</strong>
+            <span>{item.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="heatmap-card" data-reveal>
+      <div class="heatmap-card__head">
+        <h3 class="label">Contribuições nos últimos 12 meses</h3>
+        <span class="heatmap-card__period">Até {periodEnd}</span>
+      </div>
+
+      <div class="heatmap-scroll">
+        <div class="heatmap" style={`--weeks:${weeks}`} data-heatmap>
+          <div class="heatmap__months" aria-hidden="true">
+            {months.map((m) => <span style={`grid-column:${m.week + 1}`}>{m.label}</span>)}
+          </div>
+          <div class="heatmap__days" aria-hidden="true">
+            <span style="grid-row:2">Seg</span>
+            <span style="grid-row:4">Qua</span>
+            <span style="grid-row:6">Sex</span>
+          </div>
+          <div
+            class="heatmap__grid"
+            role="img"
+            aria-label={`${stats.total} contribuições no GitHub em ${stats.activeDays} dias, nos últimos 12 meses. O maior dia teve ${stats.bestDay.count}.`}
+          >
+            {
+              cells.map((cell, i) =>
+                cell ? (
+                  <i class="cell" data-level={cell.level} data-tip={cell.tip} style={`--w:${Math.floor(i / 7)}`} />
+                ) : (
+                  <i class="cell cell--empty" />
+                ),
+              )
+            }
+          </div>
+          <div class="heatmap__tip" data-heatmap-tip role="presentation" hidden></div>
+        </div>
+      </div>
+
+      <div class="heatmap-card__foot" aria-hidden="true">
+        <span>Menos</span>
+        {[0, 1, 2, 3, 4].map((l) => <i class="cell cell--static" data-level={l} />)}
+        <span>Mais</span>
+      </div>
+    </div>
+
+    <div class="gh-grid">
+      <article class="gh-card" data-reveal>
+        <h3 class="label">Commits por projeto</h3>
+        <ul class="bars" role="list">
+          {
+            githubStats.commitsByRepo.map((repo, i) => (
+              <li class="bars__item" style={`--pct:${(repo.commits / maxCommits) * 100}%; --i:${i}`}>
+                <span class="bars__name">{repo.name}</span>
+                <span class="bars__value">{repo.commits}</span>
+                <span class="bars__track" aria-hidden="true">
+                  <span class="bars__fill" />
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+
+      <article class="gh-card gh-card--accent" data-reveal style="--reveal-delay:1">
+        <h3 class="label">No total</h3>
+        <p class="gh-total">
+          <strong>{githubStats.commits}</strong>
+          <span>commits em {githubStats.repositories} repositórios</span>
+        </p>
+        <p class="gh-note">
+          {githubStats.teamProjects} deles feitos em equipe, dividindo código com outros desenvolvedores.
+        </p>
+        {
+          profile.github && (
+            <a class="btn btn--ghost gh-link" href={profile.github} target="_blank" rel="noopener noreferrer" data-magnetic>
+              <Icon name="github" size={18} />
+              Ver perfil no GitHub
+              <span class="sr-only"> (abre em nova aba)</span>
+            </a>
+          )
+        }
+      </article>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* Dica com a data e o número de contribuições ao passar o mouse. */
+  document.querySelectorAll<HTMLElement>('[data-heatmap]').forEach((map) => {
+    const tip = map.querySelector<HTMLElement>('[data-heatmap-tip]');
+    if (!tip) return;
+    map.addEventListener('pointerover', (e) => {
+      const cell = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
+      if (!cell) {
+        tip.hidden = true;
+        return;
+      }
+      const mapRect = map.getBoundingClientRect();
+      const r = cell.getBoundingClientRect();
+      tip.textContent = cell.dataset.tip ?? '';
+      tip.hidden = false;
+      const x = r.left - mapRect.left + r.width / 2;
+      const half = tip.offsetWidth / 2;
+      tip.style.left = `${Math.min(Math.max(x, half), map.offsetWidth - half)}px`;
+      tip.style.top = `${r.top - mapRect.top}px`;
+    });
+    map.addEventListener('pointerleave', () => (tip.hidden = true));
+  });
+
+  /* No celular o mapa rola: começa mostrando os meses mais recentes. */
+  document.querySelectorAll<HTMLElement>('.heatmap-scroll').forEach((el) => (el.scrollLeft = el.scrollWidth));
+
+  /* Contadores do GitHub. */
+  const nums = document.querySelectorAll<HTMLElement>('.gh-stats [data-count]');
+  if (nums.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target as HTMLElement;
+          const target = Number(el.dataset.count);
+          const start = performance.now();
+          const step = (now: number) => {
+            const t = Math.min((now - start) / 1400, 1);
+            el.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 4))));
+            if (t < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+          io.unobserve(el);
+        });
+      },
+      { threshold: 0.6 },
+    );
+    nums.forEach((el) => {
+      el.textContent = '0';
+      io.observe(el);
+    });
+  }
+</script>
+
+<style>
+  /* ---------- Contadores ---------- */
+  .gh-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+    padding: 0;
+    list-style: none;
+  }
+
+  .gh-stats__item {
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+    padding: 1.4rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+  }
+
+  .gh-stats__item strong {
+    font-size: clamp(2.4rem, 4.5vw, 3.2rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+
+  .gh-stats__item span {
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+
+  /* ---------- Mapa de contribuições ---------- */
+  .heatmap-card {
+    margin-top: 1rem;
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elev);
+  }
+
+  .heatmap-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .heatmap-card__period {
+    font-size: var(--fs-label);
+    color: var(--text-muted);
+  }
+
+  .heatmap-scroll {
+    overflow-x: auto;
+    padding: 2.5rem 0 0.5rem;
+    margin-top: -2.5rem;
+    scrollbar-width: thin;
+  }
+
+  .heatmap {
+    --cell: clamp(0.62rem, 1.32vw, 0.95rem);
+    --gap: 3px;
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 0.6rem;
+    row-gap: 0.4rem;
+    width: max-content;
+    margin-inline: auto;
+  }
+
+  .heatmap__months {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: repeat(var(--weeks), var(--cell));
+    column-gap: var(--gap);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .heatmap__days {
+    grid-row: 2;
+    display: grid;
+    grid-template-rows: repeat(7, var(--cell));
+    row-gap: var(--gap);
+    font-size: 0.7rem;
+    line-height: var(--cell);
+    color: var(--text-muted);
+  }
+
+  .heatmap__grid {
+    grid-row: 2;
+    grid-column: 2;
+    display: grid;
+    grid-template-rows: repeat(7, var(--cell));
+    grid-auto-columns: var(--cell);
+    grid-auto-flow: column;
+    gap: var(--gap);
+  }
+
+  .cell {
+    display: block;
+    width: var(--cell);
+    height: var(--cell);
+    border-radius: 3px;
+    background: var(--bg-elev-2);
+    outline: 1px solid color-mix(in srgb, var(--text) 5%, transparent);
+    outline-offset: -1px;
+    transition:
+      transform 0.45s var(--ease-out),
+      opacity 0.45s;
+  }
+
+  .cell--empty {
+    visibility: hidden;
+  }
+
+  .cell[data-level='1'] {
+    background: color-mix(in srgb, var(--accent) 30%, var(--bg-elev-2));
+  }
+  .cell[data-level='2'] {
+    background: color-mix(in srgb, var(--accent) 55%, var(--bg-elev-2));
+  }
+  .cell[data-level='3'] {
+    background: color-mix(in srgb, var(--accent) 80%, var(--bg-elev-2));
+  }
+  .cell[data-level='4'] {
+    background: var(--accent);
+  }
+
+  .heatmap__grid .cell[data-tip]:hover {
+    transform: scale(1.45);
+    outline-color: var(--text);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Células aparecem da esquerda para a direita quando o mapa entra na tela. */
+  :global(.js) .heatmap-card .heatmap__grid .cell {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  :global(.js) .heatmap-card.is-visible .heatmap__grid .cell {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(var(--w, 0) * 14ms + 150ms);
+  }
+
+  :global(.js) .heatmap-card.is-visible .heatmap__grid .cell[data-tip]:hover {
+    transform: scale(1.45);
+    transition-delay: 0s;
+  }
+
+  .heatmap__tip {
+    position: absolute;
+    z-index: 5;
+    transform: translate(-50%, calc(-100% - 8px));
+    padding: 0.4rem 0.7rem;
+    border-radius: 8px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .heatmap-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: 1rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .heatmap-card__foot span {
+    margin-inline: 0.35rem;
+  }
+
+  .cell--static {
+    --cell: 0.8rem;
+  }
+
+  /* ---------- Commits ---------- */
+  .gh-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .gh-card {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elev);
+  }
+
+  .gh-card--accent {
+    background:
+      radial-gradient(120% 140% at 100% 0%, var(--accent-soft), transparent 60%),
+      var(--bg-elev);
+  }
+
+  .bars {
+    display: grid;
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bars__item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.45rem 1rem;
+  }
+
+  .bars__name {
+    font-weight: 600;
+  }
+
+  .bars__value {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+
+  .bars__track {
+    grid-column: 1 / -1;
+    height: 0.6rem;
+    border-radius: 999px;
+    background: var(--bg-elev-2);
+    overflow: hidden;
+  }
+
+  .bars__fill {
+    display: block;
+    height: 100%;
+    width: max(var(--pct), 0.6rem);
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), var(--warm));
+    transform-origin: left;
+    transition: transform 1.2s var(--ease-out);
+    transition-delay: calc(var(--i) * 120ms + 300ms);
+  }
+
+  :global(.js) .gh-card:not(.is-visible) .bars__fill {
+    transform: scaleX(0);
+  }
+
+  .gh-total {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .gh-total strong {
+    font-size: clamp(3.5rem, 8vw, 5.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+    color: var(--accent);
+  }
+
+  .gh-total span {
+    font-size: var(--fs-lead);
+    font-weight: 600;
+  }
+
+  .gh-note {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+  }
+
+  .gh-link {
+    justify-self: start;
+  }
+
+  @media (max-width: 960px) {
+    .gh-stats {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .gh-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .heatmap-card__foot {
+      justify-content: flex-start;
+    }
+  }
+</style>

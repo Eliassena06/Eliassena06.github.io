@@ -1,0 +1,104 @@
+---
+import Icon from './Icon.astro';
+import { profile, socials } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="footer__inner container">
+    <p class="footer__big" aria-hidden="true">
+      {profile.name}<span>.</span>
+    </p>
+
+    <div class="footer__row">
+      <p>© {year} {profile.name} — desenvolvido com Astro.</p>
+
+      {
+        socials.length > 0 && (
+          <ul class="footer__socials" role="list">
+            {socials.map((s) => (
+              <li>
+                <a
+                  href={s.href}
+                  aria-label={s.label}
+                  {...(s.icon !== 'mail' && { target: '_blank', rel: 'noopener noreferrer' })}
+                >
+                  <Icon name={s.icon} size={18} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+
+      <a class="footer__top" href="#inicio">Voltar ao topo ↑</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line);
+    padding-block: 3rem 2rem;
+    overflow: hidden;
+  }
+
+  .footer__big {
+    font-size: clamp(3.5rem, 14vw, 12rem);
+    font-weight: 800;
+    letter-spacing: -0.07em;
+    line-height: 0.85;
+    color: var(--bg-elev-2);
+    user-select: none;
+    transition: color 0.6s var(--ease-out);
+  }
+
+  .footer__big span {
+    color: var(--accent);
+  }
+
+  .footer__big:hover {
+    color: var(--line-strong);
+  }
+
+  .footer__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2rem;
+    font-size: var(--fs-label);
+    color: var(--text-faint);
+  }
+
+  .footer__socials {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer__socials a {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    color: var(--text-muted);
+    transition:
+      color 0.25s,
+      border-color 0.25s;
+  }
+
+  .footer__socials a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .footer__top:hover {
+    color: var(--accent);
+  }
+</style>

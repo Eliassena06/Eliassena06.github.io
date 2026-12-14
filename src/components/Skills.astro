@@ -1,0 +1,205 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import { skills } from '../data/site';
+
+// Faixa decorativa: todas as tecnologias, divididas em duas linhas.
+const allItems = [...new Set(skills.flatMap((g) => g.items))];
+const half = Math.ceil(allItems.length / 2);
+const rows = [allItems.slice(0, half), allItems.slice(half)];
+---
+
+{
+  skills.length > 0 && (
+    <section class="section skills" id="habilidades" aria-labelledby="habilidades-title">
+      <div class="container">
+        <SectionHeading id="habilidades" label="Habilidades">
+          Tecnologias que uso <em>nos meus projetos.</em>
+        </SectionHeading>
+      </div>
+
+      <div class="marquee" aria-hidden="true">
+        {rows.map((row, r) => (
+          <div class:list={['marquee__row', { 'marquee__row--reverse': r === 1 }]}>
+            <div class="marquee__track">
+              {[...row, ...row].map((item) => (
+                <span class="marquee__item">{item}</span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="container">
+        <div class="skills__grid">
+          {skills.map((group, i) => (
+            <article class="skills__group" data-reveal style={`--reveal-delay:${i % 3}`}>
+              <header class="skills__head">
+                <span class="skills__index">{String(i + 1).padStart(2, '0')}</span>
+                <h3 class="skills__title">{group.title}</h3>
+                <p class="skills__desc">{group.description}</p>
+              </header>
+              <ul class="skills__list" role="list">
+                {group.items.map((item) => (
+                  <li class="skills__item">{item}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .marquee {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  .marquee__row {
+    display: flex;
+  }
+
+  .marquee__track {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.75rem;
+    padding-right: 0.75rem;
+    animation: marquee 55s linear infinite;
+  }
+
+  .marquee__row--reverse .marquee__track {
+    animation-direction: reverse;
+    animation-duration: 65s;
+  }
+
+  .marquee:hover .marquee__track {
+    animation-play-state: paused;
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .marquee__item {
+    flex-shrink: 0;
+    padding: 0.6rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: clamp(1.05rem, 2vw, 1.35rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: var(--text-muted);
+    transition:
+      color 0.25s,
+      border-color 0.25s,
+      background 0.25s;
+  }
+
+  .marquee__item:hover {
+    color: var(--accent-ink);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee__track {
+      animation: none;
+      flex-wrap: wrap;
+    }
+  }
+
+  .skills__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .skills__group {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+    padding: 1.6rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+    transition:
+      border-color 0.3s,
+      transform 0.5s var(--ease-out);
+  }
+
+  .skills__group:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-3px);
+  }
+
+  .skills__head {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .skills__index {
+    font-size: var(--fs-label);
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .skills__title {
+    font-size: var(--fs-h3);
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+
+  .skills__desc {
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+
+  .skills__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .skills__item {
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg-elev-2);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    transition:
+      border-color 0.25s,
+      color 0.25s,
+      transform 0.4s var(--ease-out);
+  }
+
+  .skills__item:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 960px) {
+    .skills__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .skills__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

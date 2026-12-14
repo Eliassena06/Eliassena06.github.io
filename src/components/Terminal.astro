@@ -1,0 +1,431 @@
+---
+import { githubStats, profile, projects, skills, socials, timeline } from '../data/site';
+import { getContributions } from '../data/github';
+
+const contributions = await getContributions();
+
+/** Dados que o terminal usa para responder aos comandos (serializados no HTML). */
+const data = {
+  name: profile.name,
+  role: profile.role,
+  location: profile.location,
+  goal: profile.goal,
+  education: timeline.filter((t) => t.kind === 'Formação').map((t) => `${t.title} — UNIFACEMA, ${t.place}`),
+  experience: timeline
+    .filter((t) => t.kind === 'Estágio')
+    .map((t) => `${t.period}  ${t.title} · ${t.org}, ${t.place}`),
+  skills: skills.map((g) => `${g.title}: ${g.items.join(', ')}`),
+  projects: projects.map((p) => ({ name: `${p.name} — ${p.category}`, href: p.links[0]?.href ?? '' })),
+  github: {
+    url: profile.github,
+    commits: githubStats.commits,
+    repositories: githubStats.repositories,
+    contributions: contributions.total,
+    activeDays: contributions.activeDays,
+  },
+  socials: socials.map((s) => ({ label: s.label, href: s.href, handle: s.handle })),
+};
+---
+
+<div class="term" data-terminal>
+  <div class="term__bar">
+    <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="term__title mono">elias@portfolio: ~</span>
+    <span class="term__hint mono" aria-hidden="true">Interativo</span>
+  </div>
+
+  <div class="term__body mono" data-term-body>
+    <div class="term__log" data-term-log role="log" aria-live="polite" aria-label="Saída do terminal"></div>
+    <form class="term__line" data-term-form autocomplete="off">
+      <label class="term__prompt" for="term-input"><span>~</span> $</label>
+      <input
+        id="term-input"
+        class="term__input"
+        data-term-input
+        type="text"
+        spellcheck="false"
+        autocapitalize="off"
+        enterkeyhint="send"
+        aria-label="Digite um comando — por exemplo: help"
+        placeholder="Digite help"
+      />
+    </form>
+  </div>
+
+  <script type="application/json" data-term-data set:html={JSON.stringify(data)} />
+</div>
+
+<style>
+  .term {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition:
+      border-color 0.3s,
+      transform 0.6s var(--ease-out);
+  }
+
+  .term:focus-within {
+    border-color: var(--line-strong);
+  }
+
+  .term__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-elev-2);
+  }
+
+  .term__dots {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .term__dots i {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+
+  .term__dots i:first-child {
+    background: var(--warm);
+  }
+
+  .term__dots i:last-child {
+    background: var(--accent);
+  }
+
+  .term__title {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+  }
+
+  .term__hint {
+    margin-left: auto;
+    font-size: 0.68rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    color: var(--text-faint);
+  }
+
+  .term__body {
+    height: 340px;
+    overflow-y: auto;
+    padding: 1.1rem 1.2rem 1.25rem;
+    font-size: 0.84rem;
+    line-height: 1.7;
+    cursor: text;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .term__log :global(p) {
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--text-muted);
+  }
+
+  .term__log :global(.cmd) {
+    color: var(--text);
+  }
+
+  .term__log :global(.cmd span) {
+    color: var(--accent);
+  }
+
+  .term__log :global(.hl) {
+    color: var(--accent);
+  }
+
+  .term__log :global(.err) {
+    color: var(--warm);
+  }
+
+  .term__log :global(a) {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 3px;
+  }
+
+  .term__line {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .term__prompt {
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .term__prompt span {
+    color: var(--text-faint);
+  }
+
+  .term__input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    outline: none;
+    caret-color: var(--accent);
+    font-family: inherit;
+    font-size: 16px; /* evita zoom automático no iOS */
+  }
+
+  .term__input::placeholder {
+    color: var(--text-faint);
+    opacity: 0.6;
+  }
+
+  @media (min-width: 961px) {
+    .term__input {
+      font-size: inherit;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .term__body {
+      height: 300px;
+      font-size: 0.8rem;
+    }
+  }
+</style>
+
+<script>
+  interface TermData {
+    name: string;
+    role: string;
+    location: string;
+    goal: string;
+    education: string[];
+    experience: string[];
+    skills: string[];
+    projects: { name: string; href: string }[];
+    socials: { label: string; href: string; handle: string }[];
+    github: { url: string; commits: number; repositories: number; contributions: number; activeDays: number };
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-terminal]');
+
+  if (root) {
+    const data: TermData = JSON.parse(root.querySelector('[data-term-data]')!.textContent!);
+    const body = root.querySelector<HTMLElement>('[data-term-body]')!;
+    const log = root.querySelector<HTMLElement>('[data-term-log]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-term-form]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-term-input]')!;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    type Chunk = string | { text: string; className?: string; href?: string };
+
+    /** Escreve uma linha no log a partir de pedaços de texto (sem innerHTML). */
+    const print = (...chunks: Chunk[]) => {
+      const p = document.createElement('p');
+      for (const chunk of chunks) {
+        if (typeof chunk === 'string') {
+          p.append(chunk);
+          continue;
+        }
+        const el = document.createElement(chunk.href ? 'a' : 'span');
+        el.textContent = chunk.text;
+        if (chunk.className) el.className = chunk.className;
+        if (chunk.href && el instanceof HTMLAnchorElement) {
+          el.href = chunk.href;
+          if (chunk.href.startsWith('http')) {
+            el.target = '_blank';
+            el.rel = 'noopener noreferrer';
+          }
+        }
+        p.append(el);
+      }
+      log.append(p);
+      body.scrollTop = body.scrollHeight;
+    };
+
+    const echo = (cmd: string) => {
+      const p = document.createElement('p');
+      p.className = 'cmd';
+      const prompt = document.createElement('span');
+      prompt.textContent = '$ ';
+      p.append(prompt, cmd);
+      log.append(p);
+    };
+
+    const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+
+    const commands: Record<string, { desc: string; run: (args: string[]) => void }> = {
+      help: {
+        desc: 'Lista os comandos',
+        run: () => {
+          print({ text: 'Comandos disponíveis:', className: 'hl' });
+          for (const [name, cmd] of Object.entries(commands)) {
+            print(`  ${name.padEnd(14)}${cmd.desc}`);
+          }
+        },
+      },
+      whoami: {
+        desc: 'Quem sou eu',
+        run: () => {
+          print({ text: data.name, className: 'hl' }, ` — ${data.role}`);
+          print(`📍 ${data.location}`);
+          print(data.goal);
+        },
+      },
+      formacao: {
+        desc: 'Formação acadêmica',
+        run: () => data.education.forEach((e) => print('🎓 ', e)),
+      },
+      experiencia: {
+        desc: 'Estágios',
+        run: () => data.experience.forEach((e) => print('💼 ', e)),
+      },
+      habilidades: {
+        desc: 'Tecnologias que uso',
+        run: () => {
+          data.skills.forEach((s) => print('· ', s));
+          goTo('habilidades');
+        },
+      },
+      projetos: {
+        desc: 'Meus projetos',
+        run: () => {
+          if (!data.projects.length) {
+            print('Em breve: os projetos estão sendo selecionados.');
+            return;
+          }
+          data.projects.forEach((p) => print('→ ', { text: p.name, href: p.href }));
+          goTo('projetos');
+        },
+      },
+      github: {
+        desc: 'Meus números no GitHub',
+        run: () => {
+          print({ text: `${data.github.commits} commits`, className: 'hl' }, ` em ${data.github.repositories} repositórios`);
+          print(`${data.github.contributions} contribuições em ${data.github.activeDays} dias, no último ano`);
+          if (data.github.url) print('→ ', { text: data.github.url.replace('https://', ''), href: data.github.url });
+          goTo('github');
+        },
+      },
+      contato: {
+        desc: 'Como falar comigo',
+        run: () => {
+          if (data.socials.length) {
+            data.socials.forEach((s) => print(`${s.label.padEnd(10)}`, { text: s.handle, href: s.href }));
+          }
+          print('Abrindo a seção de contato…');
+          goTo('contato');
+        },
+      },
+      tema: {
+        desc: 'Alterna entre claro e escuro',
+        run: () => {
+          // Lê o tema antes do clique: a troca acontece de forma assíncrona (View Transitions).
+          const next = document.documentElement.dataset.theme === 'light' ? 'escuro' : 'claro';
+          document.querySelector<HTMLButtonElement>('[data-theme-toggle]')?.click();
+          print(`Tema: ${next}`);
+        },
+      },
+      clear: {
+        desc: 'Limpa o terminal',
+        run: () => log.replaceChildren(),
+      },
+    };
+
+    const aliases: Record<string, string> = {
+      sobre: 'whoami',
+      ajuda: 'help',
+      'formação': 'formacao',
+      'experiência': 'experiencia',
+      cls: 'clear',
+      skills: 'habilidades',
+      stack: 'habilidades',
+      theme: 'tema',
+      git: 'github',
+      commits: 'github',
+    };
+
+    const run = (raw: string) => {
+      const line = raw.trim();
+      echo(line);
+      if (!line) return;
+      const [name, ...args] = line.toLowerCase().split(/\s+/);
+      if (name === 'sudo') {
+        print({ text: 'Permissão negada. Mas uma boa conversa resolve: tente ', className: 'err' }, { text: 'contato', className: 'hl' });
+        return;
+      }
+      const cmd = commands[aliases[name] ?? name];
+      if (cmd) cmd.run(args);
+      else print({ text: `Comando não encontrado: ${name}`, className: 'err' }, '. Digite ', { text: 'help', className: 'hl' });
+    };
+
+    // Histórico (↑/↓) e autocompletar (Tab).
+    const history: string[] = [];
+    let cursor = 0;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const value = input.value;
+      if (value.trim()) history.push(value);
+      cursor = history.length;
+      input.value = '';
+      run(value);
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' && history.length) {
+        e.preventDefault();
+        cursor = Math.max(0, cursor - 1);
+        input.value = history[cursor];
+      } else if (e.key === 'ArrowDown' && history.length) {
+        e.preventDefault();
+        cursor = Math.min(history.length, cursor + 1);
+        input.value = history[cursor] ?? '';
+      } else if (e.key === 'Tab' && input.value) {
+        const match = Object.keys(commands).find((c) => c.startsWith(input.value.toLowerCase()));
+        if (match) {
+          e.preventDefault();
+          input.value = match;
+        }
+      }
+    });
+
+    body.addEventListener('click', () => {
+      if (!window.getSelection()?.toString()) input.focus({ preventScroll: true });
+    });
+
+    // Introdução: digita "whoami" sozinho na primeira vez que o terminal aparece.
+    const intro = async () => {
+      const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      const text = 'whoami';
+      if (!reduced) {
+        await sleep(700);
+        for (const ch of text) {
+          input.value += ch;
+          await sleep(85 + Math.random() * 60);
+        }
+        await sleep(250);
+      }
+      input.value = '';
+      run(text);
+      print(' ');
+      print('Digite ', { text: 'help', className: 'hl' }, ' para ver o que mais dá para fazer aqui.');
+    };
+
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        io.disconnect();
+        intro();
+      }
+    });
+    io.observe(root);
+  }
+</script>
