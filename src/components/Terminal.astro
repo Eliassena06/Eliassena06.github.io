@@ -9,7 +9,6 @@ const data = {
   name: profile.name,
   role: profile.role,
   location: profile.location,
-  goal: profile.goal,
   education: timeline.filter((t) => t.kind === 'Formação').map((t) => `${t.title} — UNIFACEMA, ${t.place}`),
   experience: timeline
     .filter((t) => t.kind === 'Estágio')
@@ -145,6 +144,10 @@ const data = {
     color: var(--accent);
   }
 
+  .term__log :global(.cmdname) {
+    color: var(--text);
+  }
+
   .term__log :global(.err) {
     color: var(--warm);
   }
@@ -206,7 +209,6 @@ const data = {
     name: string;
     role: string;
     location: string;
-    goal: string;
     education: string[];
     experience: string[];
     skills: string[];
@@ -264,39 +266,40 @@ const data = {
 
     const commands: Record<string, { desc: string; run: (args: string[]) => void }> = {
       help: {
-        desc: 'Lista os comandos',
+        desc: 'Comandos',
         run: () => {
-          print({ text: 'Comandos disponíveis:', className: 'hl' });
+          print({ text: 'Comandos', className: 'hl' });
           for (const [name, cmd] of Object.entries(commands)) {
-            print(`  ${name.padEnd(14)}${cmd.desc}`);
+            if (name === 'help') continue;
+            print('  ', { text: name.padEnd(14), className: 'cmdname' }, cmd.desc);
           }
         },
       },
-      whoami: {
-        desc: 'Quem sou eu',
+      sobre: {
+        desc: 'Sobre mim',
         run: () => {
-          print({ text: data.name, className: 'hl' }, ` — ${data.role}`);
-          print(`📍 ${data.location}`);
-          print(data.goal);
+          print({ text: data.name, className: 'hl' });
+          print('Front-end · Back-end');
+          print(data.location);
         },
       },
-      formacao: {
-        desc: 'Formação acadêmica',
-        run: () => data.education.forEach((e) => print('🎓 ', e)),
+      'formação': {
+        desc: 'Formação',
+        run: () => data.education.forEach((e) => print('· ', e)),
       },
-      experiencia: {
+      'estágios': {
         desc: 'Estágios',
-        run: () => data.experience.forEach((e) => print('💼 ', e)),
+        run: () => data.experience.forEach((e) => print('· ', e)),
       },
-      habilidades: {
-        desc: 'Tecnologias que uso',
+      tecnologias: {
+        desc: 'Tecnologias',
         run: () => {
           data.skills.forEach((s) => print('· ', s));
           goTo('habilidades');
         },
       },
       projetos: {
-        desc: 'Meus projetos',
+        desc: 'Projetos',
         run: () => {
           if (!data.projects.length) {
             print('Em breve: os projetos estão sendo selecionados.');
@@ -307,7 +310,7 @@ const data = {
         },
       },
       github: {
-        desc: 'Meus números no GitHub',
+        desc: 'Estatísticas do GitHub',
         run: () => {
           print({ text: `${data.github.commits} commits`, className: 'hl' }, ` em ${data.github.repositories} repositórios`);
           print(`${data.github.contributions} contribuições em ${data.github.activeDays} dias, no último ano`);
@@ -316,7 +319,7 @@ const data = {
         },
       },
       contato: {
-        desc: 'Como falar comigo',
+        desc: 'Contato',
         run: () => {
           if (data.socials.length) {
             data.socials.forEach((s) => print(`${s.label.padEnd(10)}`, { text: s.handle, href: s.href }));
@@ -326,7 +329,7 @@ const data = {
         },
       },
       tema: {
-        desc: 'Alterna entre claro e escuro',
+        desc: 'Tema claro / escuro',
         run: () => {
           // Lê o tema antes do clique: a troca acontece de forma assíncrona (View Transitions).
           const next = document.documentElement.dataset.theme === 'light' ? 'escuro' : 'claro';
@@ -334,20 +337,26 @@ const data = {
           print(`Tema: ${next}`);
         },
       },
-      clear: {
-        desc: 'Limpa o terminal',
+      limpar: {
+        desc: 'Limpar o terminal',
         run: () => log.replaceChildren(),
       },
     };
 
     const aliases: Record<string, string> = {
-      sobre: 'whoami',
+      whoami: 'sobre',
       ajuda: 'help',
-      'formação': 'formacao',
-      'experiência': 'experiencia',
-      cls: 'clear',
-      skills: 'habilidades',
-      stack: 'habilidades',
+      comandos: 'help',
+      formacao: 'formação',
+      estagios: 'estágios',
+      experiencia: 'estágios',
+      clear: 'limpar',
+      cls: 'limpar',
+      skills: 'tecnologias',
+      stack: 'tecnologias',
+      habilidades: 'tecnologias',
+      estatisticas: 'github',
+      'estatísticas': 'github',
       theme: 'tema',
       git: 'github',
       commits: 'github',
@@ -402,10 +411,10 @@ const data = {
       if (!window.getSelection()?.toString()) input.focus({ preventScroll: true });
     });
 
-    // Introdução: digita "whoami" sozinho na primeira vez que o terminal aparece.
+    // Introdução: digita "sobre" sozinho na primeira vez que o terminal aparece.
     const intro = async () => {
       const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-      const text = 'whoami';
+      const text = 'sobre';
       if (!reduced) {
         await sleep(700);
         for (const ch of text) {
@@ -417,7 +426,7 @@ const data = {
       input.value = '';
       run(text);
       print(' ');
-      print('Digite ', { text: 'help', className: 'hl' }, ' para ver o que mais dá para fazer aqui.');
+      print('Digite ', { text: 'help', className: 'hl' }, ' para ver os comandos.');
     };
 
     const io = new IntersectionObserver(([entry]) => {

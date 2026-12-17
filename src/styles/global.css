@@ -5,19 +5,19 @@
   --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', monospace;
 
-  --bg: #0c0c0b;
-  --bg-elev: #141412;
-  --bg-elev-2: #1b1b18;
-  --line: #2a2a25;
-  --line-strong: #3a3a33;
-  --text: #edece5;
-  --text-muted: #a3a197;
-  --text-faint: #8a887d;
-  --accent: #c8f169;
-  --accent-ink: #11140a;
-  --accent-soft: rgb(200 241 105 / 0.12);
-  --warm: #ff8a4c;
-  --dot: rgb(237 236 229 / 0.16);
+  --bg: #0d0a0a;
+  --bg-elev: #151010;
+  --bg-elev-2: #1d1616;
+  --line: #2e2323;
+  --line-strong: #423131;
+  --text: #f1eae9;
+  --text-muted: #aa9c9a;
+  --text-faint: #918381;
+  --accent: #ff4545;
+  --accent-ink: #1a0505;
+  --accent-soft: rgb(255 69 69 / 0.14);
+  --warm: #ffa04d;
+  --dot: rgb(241 234 233 / 0.14);
   --shadow: 0 30px 60px -30px rgb(0 0 0 / 0.7);
 
   /* Escala tipográfica única — todo texto do site usa um destes tamanhos. */
@@ -40,19 +40,19 @@
 }
 
 :root[data-theme='light'] {
-  --bg: #f3f2ec;
+  --bg: #f7f2f1;
   --bg-elev: #ffffff;
-  --bg-elev-2: #eae9e1;
-  --line: #dcdbd2;
-  --line-strong: #c7c6bb;
-  --text: #151512;
-  --text-muted: #55544c;
-  --text-faint: #6b6a61;
-  --accent: #3f6212;
-  --accent-ink: #f7fee7;
-  --accent-soft: rgb(63 98 18 / 0.1);
-  --warm: #c2410c;
-  --dot: rgb(21 21 18 / 0.14);
+  --bg-elev-2: #efe6e4;
+  --line: #e3d6d3;
+  --line-strong: #cfbcb8;
+  --text: #1a1212;
+  --text-muted: #5c4e4c;
+  --text-faint: #736462;
+  --accent: #c81e1e;
+  --accent-ink: #fff5f5;
+  --accent-soft: rgb(200 30 30 / 0.09);
+  --warm: #b45309;
+  --dot: rgb(26 18 18 / 0.13);
   --shadow: 0 30px 60px -35px rgb(30 30 20 / 0.35);
   color-scheme: light;
 }
